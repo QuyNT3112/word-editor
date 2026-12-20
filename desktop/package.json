@@ -1,0 +1,25 @@
+{
+  "name": "offline-word-desktop",
+  "version": "1.0.0",
+  "description": "Offline Word Desktop Document Editor (Electron wrapper)",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build-win": "electron-builder --win --x64"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.offlineword.desktop",
+    "productName": "Offline Word",
+    "win": {
+      "target": "nsis"
+    },
+    "extraResources": [
+      { "from": "../backend", "to": "backend", "filter": ["**/*", "!.venv/**", "!db.sqlite3"] },
+      { "from": "../frontend/dist", "to": "frontend/dist" }
+    ]
+  }
+}

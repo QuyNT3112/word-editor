@@ -1,0 +1,163 @@
+@import 'katex/dist/katex.min.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    font-family: 'Segoe UI', Calibri, system-ui, -apple-system, sans-serif;
+    user-select: none;
+  }
+}
+
+/* ProseMirror / Tiptap Editor Page Styling */
+.ProseMirror {
+  outline: none;
+  user-select: text;
+  min-height: 100%;
+  color: #111827;
+  font-family: Calibri, 'Segoe UI', Arial, sans-serif;
+  font-size: 11pt;
+  line-height: 1.15;
+}
+
+.ProseMirror p {
+  margin-bottom: 6pt;
+}
+
+.ProseMirror h1 {
+  font-size: 18pt;
+  font-weight: 700;
+  color: #1F4E79;
+  margin-top: 12pt;
+  margin-bottom: 6pt;
+}
+
+.ProseMirror h2 {
+  font-size: 14pt;
+  font-weight: 700;
+  color: #2E75B6;
+  margin-top: 10pt;
+  margin-bottom: 4pt;
+}
+
+.ProseMirror h3 {
+  font-size: 12pt;
+  font-weight: 700;
+  color: #1F4E79;
+  margin-top: 8pt;
+  margin-bottom: 4pt;
+}
+
+.ProseMirror h4, .ProseMirror h5, .ProseMirror h6 {
+  font-size: 11pt;
+  font-weight: 700;
+  color: #1F4E79;
+  margin-top: 6pt;
+  margin-bottom: 3pt;
+}
+
+.ProseMirror ul {
+  list-style-type: disc;
+  padding-left: 24pt;
+  margin-bottom: 6pt;
+}
+
+.ProseMirror ol {
+  list-style-type: decimal;
+  padding-left: 24pt;
+  margin-bottom: 6pt;
+}
+
+.ProseMirror blockquote {
+  border-left: 3px solid #2E75B6;
+  padding-left: 12pt;
+  margin-left: 12pt;
+  font-style: italic;
+  color: #374151;
+}
+
+.ProseMirror table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 8pt 0;
+  table-layout: fixed;
+}
+
+.ProseMirror th,
+.ProseMirror td {
+  border: 1px solid #9CA3AF;
+  padding: 5pt 7pt;
+  vertical-align: top;
+  position: relative;
+  min-width: 40px;
+}
+
+.ProseMirror th {
+  background-color: #F3F4F6;
+  font-weight: 600;
+}
+
+.ProseMirror .selectedCell::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(24, 90, 189, 0.14);
+  pointer-events: none;
+}
+
+.ProseMirror img {
+  max-width: 100%;
+  height: auto;
+  display: inline-block;
+}
+
+.ProseMirror img.ProseMirror-selectednode {
+  outline: 2px solid #185ABD;
+}
+
+/* Track Changes Marks */
+.ProseMirror ins[data-track-insert] {
+  background-color: #DCFCE7;
+  color: #166534;
+  text-decoration: underline;
+  text-decoration-color: #16A34A;
+}
+
+.ProseMirror del[data-track-delete] {
+  background-color: #FEE2E2;
+  color: #991B1B;
+  text-decoration: line-through;
+}
+
+/* Comment Anchor Mark */
+.ProseMirror span[data-comment-id] {
+  background-color: #FEF3C7;
+  border-bottom: 2px solid #F59E0B;
+}
+
+/* Gridlines overlay */
+.workspace-gridlines {
+  background-image:
+    linear-gradient(to right, rgba(59, 130, 246, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(59, 130, 246, 0.08) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Print styles */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body, html {
+    background: #fff !important;
+    overflow: visible !important;
+  }
+  .print-page-sheet {
+    box-shadow: none !important;
+    margin: 0 !important;
+    border: none !important;
+    width: 100% !important;
+  }
+}

@@ -1,0 +1,36 @@
+from django.urls import path
+from .views import (
+    comment_detail,
+    comments_list_create,
+    compare_documents,
+    document_detail,
+    document_duplicate,
+    document_list_create,
+    document_save,
+    document_upload_image,
+    export_docx,
+    export_other,
+    export_pdf,
+    import_docx,
+    import_pdf,
+    version_restore,
+    versions_list_create,
+)
+
+urlpatterns = [
+    path("", document_list_create, name="document-list-create"),
+    path("import/docx/", import_docx, name="import-docx"),
+    path("import/pdf/", import_pdf, name="import-pdf"),
+    path("<uuid:doc_id>/", document_detail, name="document-detail"),
+    path("<uuid:doc_id>/save/", document_save, name="document-save"),
+    path("<uuid:doc_id>/duplicate/", document_duplicate, name="document-duplicate"),
+    path("<uuid:doc_id>/upload-image/", document_upload_image, name="document-upload-image"),
+    path("<uuid:doc_id>/export/docx/", export_docx, name="export-docx"),
+    path("<uuid:doc_id>/export/pdf/", export_pdf, name="export-pdf"),
+    path("<uuid:doc_id>/export/<str:fmt>/", export_other, name="export-other"),
+    path("<uuid:doc_id>/comments/", comments_list_create, name="comments-list-create"),
+    path("<uuid:doc_id>/comments/<uuid:comment_id>/", comment_detail, name="comment-detail"),
+    path("<uuid:doc_id>/versions/", versions_list_create, name="versions-list-create"),
+    path("<uuid:doc_id>/restore/", version_restore, name="version-restore"),
+    path("<uuid:doc_id>/compare/", compare_documents, name="compare-documents"),
+]
