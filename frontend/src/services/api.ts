@@ -1,6 +1,14 @@
 import { DocumentRecord, DocumentSummary, DocumentVersionItem, PageSetup, SystemCapabilities } from '../types/document';
 
-const API_BASE = '/api';
+const apiPort =
+  typeof window !== 'undefined'
+    ? new URLSearchParams(window.location.search).get('apiPort')
+    : null;
+
+const API_BASE =
+  typeof window !== 'undefined' && window.location.protocol === 'file:'
+    ? `http://127.0.0.1:${apiPort || '8000'}/api`
+    : '/api';
 
 async function handleJson<T>(res: Response): Promise<T> {
   if (!res.ok) {
