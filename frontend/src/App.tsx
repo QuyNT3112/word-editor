@@ -63,7 +63,9 @@ export function App() {
   const activeDoc = activeTab?.document;
   const activeDocIdRef = useRef<string | null>(null);
   const autosaveTimerRef = useRef<number | null>(null);
+  const syncContentTimerRef = useRef<number | null>(null);
   const suppressUpdateRef = useRef(false);
+  const prevSpellcheckRef = useRef(spellcheckEnabled);
 
   const editor = useEditor({
     extensions: [
@@ -102,18 +104,29 @@ export function App() {
     },
     onUpdate: ({ editor: ed }) => {
       if (suppressUpdateRef.current) return;
-      const json = ed.getJSON();
-      updateActiveDocument((doc) => ({ ...doc, editor_content: json }), true);
+      const state = useEditorStore.getState();
+      const currentTab = state.tabs.find((t) => t.tabId === state.activeTabId);
+      if (currentTab && !currentTab.dirty) {
+        useEditorStore.setState((s) => ({
+          tabs: s.tabs.map((t) => (t.tabId === currentTab.tabId ? { ...t, dirty: true } : t)),
+          saveStatus: 'unsaved',
+        }));
+      }
+      if (syncContentTimerRef.current) window.clearTimeout(syncContentTimerRef.current);
+      syncContentTimerRef.current = window.setTimeout(() => {
+        const json = ed.getJSON();
+        updateActiveDocument((doc) => ({ ...doc, editor_content: json }), true);
+      }, 500);
     },
   });
 
-  // Update spellcheck attribute when toggled
+  // Update spellcheck attribute only when toggled
   useEffect(() => {
-    if (editor) {
-      editor.setOptions({
-        editorProps: { attributes: { spellcheck: spellcheckEnabled ? 'true' : 'false' } },
-      });
-    }
+    if (!editor || prevSpellcheckRef.current === spellcheckEnabled) return;
+    prevSpellcheckRef.current = spellcheckEnabled;
+    editor.setOptions({
+      editorProps: { attributes: { spellcheck: spellcheckEnabled ? 'true' : 'false' } },
+    });
   }, [editor, spellcheckEnabled]);
 
   // Sync editor content when switching active document tab
@@ -124,16 +137,21 @@ export function App() {
       suppressUpdateRef.current = true;
       editor.commands.setContent(activeDoc.editor_content || { type: 'doc', content: [{ type: 'paragraph' }] }, false);
       suppressUpdateRef.current = false;
+      requestAnimationFrame(() => {
+        editor.commands.focus('end');
+      });
     }
   }, [editor, activeDoc?.id]);
 
-  // Initial load: fetch capabilities + open recent or create blank doc
+  // Initial load: fetch capabilities + open recent or create blank doc in parallel
   useEffect(() => {
     (async () => {
       try {
-        const sys = await api.getSystemSettings();
+        const [sys, recent] = await Promise.all([
+          api.getSystemSettings(),
+          api.listDocuments({ recent: true }),
+        ]);
         setCapabilities(sys.capabilities, sys.settings.author_name);
-        const recent = await api.listDocuments({ recent: true });
         if (recent.length > 0) {
           const full = await api.getDocument(recent[0].id);
           openDocumentTab(full);

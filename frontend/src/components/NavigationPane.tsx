@@ -25,6 +25,7 @@ export const NavigationPane: React.FC<NavigationPaneProps> = ({
 
   useEffect(() => {
     if (!editor) return;
+    let timer: number | null = null;
     const updateHeadings = () => {
       const list: Array<{ level: number; text: string; pos: number }> = [];
       editor.state.doc.descendants((node, pos) => {
@@ -35,10 +36,15 @@ export const NavigationPane: React.FC<NavigationPaneProps> = ({
       });
       setHeadings(list);
     };
+    const scheduleUpdate = () => {
+      if (timer) window.clearTimeout(timer);
+      timer = window.setTimeout(updateHeadings, 300);
+    };
     updateHeadings();
-    editor.on('update', updateHeadings);
+    editor.on('update', scheduleUpdate);
     return () => {
-      editor.off('update', updateHeadings);
+      if (timer) window.clearTimeout(timer);
+      editor.off('update', scheduleUpdate);
     };
   }, [editor]);
 

@@ -151,6 +151,20 @@ export const RibbonToolbar: React.FC<RibbonToolbarProps> = ({
   const pdfImportInputRef = useRef<HTMLInputElement>(null);
   const imgInputRef = useRef<HTMLInputElement>(null);
   const [ocrOnImport, setOcrOnImport] = useState(false);
+  const [selectedTextColor, setSelectedTextColor] = useState('#DC2626');
+  const [showColorMenu, setShowColorMenu] = useState(false);
+
+  const TEXT_COLOR_PRESETS = [
+    '#111827', '#4B5563', '#DC2626', '#EA580C', '#D97706',
+    '#16A34A', '#0D9488', '#2563EB', '#7C3AED', '#DB2777',
+  ];
+
+  const applyTextColor = (color: string) => {
+    setSelectedTextColor(color);
+    setShowColorMenu(false);
+    if (!editor) return;
+    editor.chain().focus().setColor(color).run();
+  };
 
   const btnCls = (active = false) =>
     `inline-flex items-center gap-1 px-2 py-1 rounded text-xs transition ${
@@ -511,13 +525,66 @@ export const RibbonToolbar: React.FC<RibbonToolbarProps> = ({
               <button onClick={() => editor?.chain().focus().toggleSuperscript().run()} title="Superscript" className={iconBtnCls(editor?.isActive('superscript'))}>
                 <Superscript className="w-3.5 h-3.5" />
               </button>
-              <input
-                type="color"
-                title="Text Color"
-                defaultValue="#111827"
-                onChange={(e) => editor?.chain().focus().setColor(e.target.value).run()}
-                className="w-6 h-6 p-0 border border-gray-300 rounded cursor-pointer"
-              />
+              <div className="relative flex items-center">
+                <button
+                  type="button"
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => applyTextColor(selectedTextColor)}
+                  title="Text Color"
+                  className="px-1.5 py-0.5 rounded-l hover:bg-gray-200/80 flex flex-col items-center justify-center leading-none"
+                >
+                  <span className="text-xs font-bold text-gray-800">A</span>
+                  <span className="w-3.5 h-1 rounded-sm mt-0.5" style={{ backgroundColor: selectedTextColor }} />
+                </button>
+                <button
+                  type="button"
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => setShowColorMenu((v) => !v)}
+                  title="Choose Text Color"
+                  className="px-0.5 py-1.5 rounded-r hover:bg-gray-200/80 text-[9px] text-gray-600"
+                >
+                  ▼
+                </button>
+                {showColorMenu && (
+                  <div
+                    onMouseDown={(e) => e.preventDefault()}
+                    className="absolute left-0 top-full mt-1 z-50 bg-white border border-gray-300 rounded shadow-lg p-2 w-40"
+                  >
+                    <div className="grid grid-cols-5 gap-1.5 mb-2">
+                      {TEXT_COLOR_PRESETS.map((c) => (
+                        <button
+                          key={c}
+                          type="button"
+                          onMouseDown={(e) => e.preventDefault()}
+                          onClick={() => applyTextColor(c)}
+                          title={c}
+                          className="w-5 h-5 rounded border border-gray-300 hover:scale-110 transition-transform"
+                          style={{ backgroundColor: c }}
+                        />
+                      ))}
+                    </div>
+                    <label className="flex items-center justify-between text-[11px] text-gray-700 pt-1 border-t border-gray-200 cursor-pointer">
+                      <span>More Colors...</span>
+                      <input
+                        type="color"
+                        value={selectedTextColor}
+                        onInput={(e) => {
+                          const val = (e.target as HTMLInputElement).value;
+                          setSelectedTextColor(val);
+                          editor?.chain().focus().setColor(val).run();
+                        }}
+                        onChange={(e) => applyTextColor(e.target.value)}
+                        onBlur={(e) => {
+                          const val = e.target.value;
+                          setSelectedTextColor(val);
+                          editor?.chain().focus().setColor(val).run();
+                        }}
+                        className="w-6 h-5 p-0 border border-gray-300 rounded cursor-pointer"
+                      />
+                    </label>
+                  </div>
+                )}
+              </div>
               <button
                 onClick={() => editor?.chain().focus().toggleHighlight({ color: '#FEF08A' }).run()}
                 title="Highlight Yellow"
