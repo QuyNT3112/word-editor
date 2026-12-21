@@ -103,8 +103,8 @@ export const DocumentWorkspace: React.FC<DocumentWorkspaceProps> = ({ editor, on
             style={{
               width: `${pageWidthPx}px`,
               minHeight: `${pageHeightPx}px`,
-              transform: `scale(${scale})`,
-              transformOrigin: 'top center',
+              transform: scale === 1 ? undefined : `scale(${scale})`,
+              transformOrigin: scale === 1 ? undefined : 'top center',
               backgroundColor: pageSetup?.page_color || '#ffffff',
               paddingTop: `${margins.top * MM_TO_PX}px`,
               paddingBottom: `${margins.bottom * MM_TO_PX}px`,
@@ -113,7 +113,7 @@ export const DocumentWorkspace: React.FC<DocumentWorkspaceProps> = ({ editor, on
               columnCount: pageSetup?.columns || 1,
               columnGap: '24px',
             }}
-            className="print-page-sheet shadow-lg border border-gray-300 bg-white flex flex-col justify-between transition-all"
+            className="print-page-sheet shadow-lg border border-gray-300 bg-white flex flex-col justify-between select-text cursor-text"
           >
             <div className="flex-1">
               <EditorContent editor={editor} />

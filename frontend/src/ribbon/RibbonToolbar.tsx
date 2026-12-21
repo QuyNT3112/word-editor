@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Editor } from '@tiptap/react';
 import {
   AlignCenter,
@@ -153,6 +153,26 @@ export const RibbonToolbar: React.FC<RibbonToolbarProps> = ({
   const [ocrOnImport, setOcrOnImport] = useState(false);
   const [selectedTextColor, setSelectedTextColor] = useState('#DC2626');
   const [showColorMenu, setShowColorMenu] = useState(false);
+  const [, setToolbarTick] = useState(0);
+
+  useEffect(() => {
+    if (!editor) return;
+    let rafId: number | null = null;
+    const scheduleTick = () => {
+      if (rafId !== null) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = null;
+        setToolbarTick((t) => t + 1);
+      });
+    };
+    editor.on('selectionUpdate', scheduleTick);
+    editor.on('update', scheduleTick);
+    return () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      editor.off('selectionUpdate', scheduleTick);
+      editor.off('update', scheduleTick);
+    };
+  }, [editor]);
 
   const TEXT_COLOR_PRESETS = [
     '#111827', '#4B5563', '#DC2626', '#EA580C', '#D97706',

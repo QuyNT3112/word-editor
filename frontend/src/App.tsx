@@ -68,6 +68,7 @@ export function App() {
   const prevSpellcheckRef = useRef(spellcheckEnabled);
 
   const editor = useEditor({
+    shouldRerenderOnTransaction: false,
     extensions: [
       StarterKit.configure({ history: { depth: 100 } }),
       Underline,

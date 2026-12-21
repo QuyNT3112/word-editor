@@ -15,11 +15,17 @@
 .ProseMirror {
   outline: none;
   user-select: text;
+  cursor: text;
   min-height: 100%;
   color: #111827;
   font-family: Calibri, 'Segoe UI', Arial, sans-serif;
   font-size: 11pt;
   line-height: 1.15;
+}
+
+.ProseMirror ::selection,
+.ProseMirror::selection {
+  background: rgba(24, 90, 189, 0.22);
 }
 
 .ProseMirror p {
